@@ -91,6 +91,7 @@ async function main(): Promise<number> {
       }
     } catch (e) {
       errors++;
+      rows.push(`| \`${escapeCell(f)}\` | NOT SCREENED | | | | |`);
       console.log(`::error file=${escapeProperty(f)},title=stillfield could not screen::${escapeData(e instanceof Error ? e.message : String(e))}`);
     }
   }
@@ -100,7 +101,7 @@ async function main(): Promise<number> {
     '## Stillfield',
     '',
     files.length
-      ? `Screened ${files.length} file${files.length === 1 ? '' : 's'} against WCAG 2.2 SC 2.3.1 (area rule \`${area}\`).`
+      ? `Screened ${reports.length} file${reports.length === 1 ? '' : 's'} against WCAG 2.2 SC 2.3.1 (area rule \`${area}\`).`
       : 'No changed media files to screen.',
     '',
     ...(rows.length
