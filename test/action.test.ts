@@ -179,3 +179,13 @@ test('a push of several commits screens all of them from a checkout with fetch-d
   assert.match(r.stdout, /third\.gif/);
   assert.equal(r.code, 1);
 });
+
+test('unreadable files appear in the summary without counting as screened', () => {
+  const dir = join(OUT, 'action-broken');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'broken.gif'), 'not a GIF');
+  const r = runAction(dir, { INPUT_PATHS: 'broken.gif' });
+  assert.equal(r.code, 2, r.stdout + r.stderr);
+  assert.match(r.summary, /Screened 0 files/);
+  assert.match(r.summary, /broken\.gif.*NOT SCREENED/);
+});
