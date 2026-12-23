@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Stillfield command line. Exit codes: 0 no failure found, 1 a failure (or a warning with --strict), 2 could not run
 // (or could not read the whole file and found no failure in the part it read).
-import { writeFileSync } from 'node:fs';
+import { statSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { formatText } from './core/format.ts';
 import { VERSION } from './core/analyzer.ts';
@@ -135,6 +135,9 @@ async function main(argv: string[]): Promise<number> {
       let report: Report;
       if (values.fix) {
         if (/^https?:\/\//i.test(input)) throw new Error('--fix works on video files and GIFs, not URLs');
+        if (/^file:\/\//i.test(input) || /\.(?:html?|a?png)$/i.test(input) || statSync(input).isDirectory()) {
+          throw new Error('--fix works on video files and GIFs only. Use a local media file.');
+        }
         const res = await fix(input, fixOut, opts);
         report = res.before;
         jsonOut.push({ before: strip(res.before, values.timeline), after: strip(res.after, values.timeline), output: res.output, tries: res.tries });
